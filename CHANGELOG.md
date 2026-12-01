@@ -2,6 +2,16 @@
 
 Release notes for Prime Agent. Historical TypeScript release notes are recorded in the [TypeScript changelog](https://github.com/PrimeIntellect-ai/prime-agent/blob/v0.9.8/packages/coding-agent/CHANGELOG.md).
 
+## [0.10.8-beta.2-mimi.1] - 2026-12-03
+
+mimi 自用构建(非官方发布):官方 v0.10.8-beta.2(nightly)+ 3 项未收编改动 + mimi 专项修复。`--version` 仍为 `0.10.8-beta.2`(CI 门禁),TUI 标题栏显示 `v0.10.8-beta.2-mimi.1`。
+
+- #4224:守护进程关闭过程中,已连接的窗口不再每秒打印 `reattach failed: ... shutting down ... retrying...`,而是安静等待下一个可用的守护进程;关闭中的 supervisor 以带类型的原因拒绝命令。
+- #4342:遥测(trace)共享只认全局设置——检出项目里的 `.prime/agent/settings.json` 是数据不是同意,不能替机器打开上传;项目作用域仍可用 `false` 撤回同意。
+- #4263(部分):onboarding 是否已展示只读全局设置,仓库里的 onboarding 标志不能跳过首次引导与同意提示(#4263 的 trace 部分被 #4342 以不同语义取代,未带)。
+- 保留 Windows 粘贴中文 UTF-8 修复与 ConPTY 代码页钉定。
+- 上一轮携带的 #3872 · #3893 与候选清单中的 #4337 · #4339 已被官方 v0.10.8 收编;#3801(goal 预算计子代理花费)与 #4302(空闲会话 prompt ack)因其目标模块(rlm_usage.rs、session_ui/run_state.rs)在 0.10.8 被上游重构删除,本轮不带。
+
 ## [0.10.7] - 2026-12-01
 
 - A default model the live endpoint does not serve falls back to the first live-served model of the same provider, instead of 404ing on the first prompt.
