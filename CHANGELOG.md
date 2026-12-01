@@ -2,6 +2,15 @@
 
 Release notes for Prime Agent. Historical TypeScript release notes are recorded in the [TypeScript changelog](https://github.com/PrimeIntellect-ai/prime-agent/blob/v0.9.8/packages/coding-agent/CHANGELOG.md).
 
+## [0.10.6-mimi.1] - 2026-12-01
+
+mimi 自用构建(非官方发布):官方 v0.10.6 + 2 个未收编 PR + mimi 专项修复。`--version` 仍为 `0.10.6`(CI 门禁),TUI 标题栏显示 `v0.10.6-mimi.1`。
+
+- #3872:回合启动瞬间到达的 abort/kill 不再被忽略(此前要等模型首次输出才生效,`rlm.delete_subagent` 会超时)。
+- #3893:每个已结算回合的新转录行追加进终端原生滚动区,可用 tmux copy mode / 终端滚动回看整段对话;由 `terminal.scrollbackFlush`(默认开)控制。
+- 保留 Windows 粘贴中文 UTF-8 修复与 ConPTY 代码页钉定。
+- 上一轮携带的 #3867 · #4074 · #4102 · #4042 · #4061 · #3977+#3980 · #4097 已被官方 v0.10.6 收编。
+
 ## [0.10.6] - 2026-11-30
 
 - Made inline code easier to spot in the default terminal theme and preserved Markdown emphasis in your prompts.
