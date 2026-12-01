@@ -56,6 +56,28 @@
 5. `git push fork HEAD:refs/heads/mimi-0.10.X` + `git push -f fork HEAD:refs/tags/v0.10.X`
    (tag 指向我们的合并提交而非官方 release commit,覆盖推)。
 
+## 候选 PR 清单(2026-12-01 筛选,留给 0.10.7 评估)
+
+上游 open PR 70 个,其中 55 个是 sethkarten 的沙箱 bots 功能栈(需 Prime 平台,跳过);
+官方当天已开 `release: v0.10.7` PR,故 0.10.6 轮不追加,等 0.10.7 再评估。
+
+优先带(小而明确的 bug 修):
+- #4337 fix(ai): request/压缩摘要 max_tokens 夹到服务商公布上限(240/7 文件)
+- #4339 fix(tui): 关闭会话后 dock 的 shell 计数归零(103/5)
+- #4224 fix(daemon): 关闭中的守护进程返回明确错误原因,客户端不再干等(95/11)
+- #4302 fix: 空闲会话 prompt ack 在 agent_start 之后才应答(233/15)
+- #3801 goal budgets: 预算计入子代理花费(129/4)
+- #4342 + #4263 trace 上传需全局明确同意(74/2 + 67/3);两者配套
+
+不建议:
+- #4340 安静终端(删 1264 行,渲染口味,面太大)
+- #4343 ask_user_choice(3063/60,等上游)
+- #4004 refactor(tui) one run state(2004? 349/14,重构风险)
+- #4199/#4200/#4233 inbox 三件套(上游 inbox 刚重做,叠加会双机制)
+- #3768 rlm.respond(mergeable_state=dirty)
+- #4333 installers / #4349 release v0.10.7(基础设施工,不需要)
+- sethkarten 的 55 个 bots PR(需沙箱平台)
+
 ## 构建三坑(每次都会踩)
 
 | 坑 | 解法 |
