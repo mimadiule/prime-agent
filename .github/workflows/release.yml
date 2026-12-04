@@ -106,9 +106,11 @@ jobs:
 
   build-gnu:
     needs: [tag-check, catalog-ref]
-    # Stable-only: a -beta* tag consumes the continuous build instead (the
-    # reuse-continuous job); exactly one of the two routes runs per tag.
-    if: ${{ !contains(github.ref_name, '-') }}
+    # Stable-only upstream: a -beta* tag consumes the continuous build
+    # instead (the reuse-continuous job). mimi fork delta: the fork has no
+    # continuous run on main for a beta's parent, so beta tags build their
+    # own matrix here and reuse-continuous stays off.
+    if: ${{ github.repository == 'mimadiule/prime-agent' || !contains(github.ref_name, '-') }}
     name: build-${{ matrix.target }}
     runs-on: ${{ matrix.runs-on }}
     # GLIBC 2.35 build baseline: artifacts built on the ubuntu-24.04 runner
@@ -317,9 +319,9 @@ jobs:
 
   build-darwin:
     needs: [tag-check, catalog-ref]
-    # Stable-only: a -beta* tag consumes the continuous build instead (the
-    # reuse-continuous job); exactly one of the two routes runs per tag.
-    if: ${{ !contains(github.ref_name, '-') }}
+    # Stable-only upstream; mimi fork delta: beta tags build their own
+    # darwin matrix (see build-gnu).
+    if: ${{ github.repository == 'mimadiule/prime-agent' || !contains(github.ref_name, '-') }}
     name: build-${{ matrix.target }}
     runs-on: ${{ matrix.runs-on }}
     permissions:
@@ -551,7 +553,9 @@ jobs:
   # build jobs on this exact commit (asserted via the manifest's commit row).
   reuse-continuous:
     needs: tag-check
-    if: ${{ contains(github.ref_name, '-') }}
+    # mimi fork delta: never used - the fork has no upstream continuous run
+    # for a beta's parent commit, so beta tags build their own matrix.
+    if: ${{ contains(github.ref_name, '-') && github.repository != 'mimadiule/prime-agent' }}
     name: consume the continuous build (no rebuild)
     runs-on: ubuntu-latest
     permissions:

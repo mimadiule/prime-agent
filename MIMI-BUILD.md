@@ -88,6 +88,7 @@ onboarding 部分(#4342 语义取代其 trace 部分);#3801、#4302 因上游删
 | fork 的 Actions 没真正启用,tag 推了没 run | `gh api -X PUT repos/mimadiule/prime-agent/actions/permissions -F enabled=true -F allowed_actions=all`(`-F` 不是 `-f`,布尔类型!),然后删 tag 重推触发 |
 | `gh run watch` 偶发提前退出 | 用轮询脚本(45s 间隔),等 status=completed |
 | SHA256SUMS 是 CRLF,`sha256sum -c` 报错 | `tr -d '\r'` 后手动比对 |
+| **nightly(`-beta*`)tag 不走本地编译**,而是去 `continuous.yml` 找「tag 父提交的成功 run」并复用其产物(`reuse-continuous` 作业)→ fork 里永远 absent,报 `no successful continuous run ...` | 已打 fork delta:`.github/workflows/release.yml` 里 `build-gnu`/`build-darwin` 的 `if` 加 `github.repository == 'mimadiule/prime-agent' \|\|`,并让 `reuse-continuous` 在该仓库失效,beta tag 改走自建 5 平台矩阵(与 stable tag 同路) |
 
 - 编译作业全绿、只有 `promotion gate -> release attach` 失败 = **正常**(fork 无
   官方 R2 密钥,publish 步骤 `test -n "$R2_ENDPOINT_URL"` 必挂),artifact 在失败前
@@ -117,6 +118,11 @@ onboarding 部分(#4342 语义取代其 trace 部分);#3801、#4302 因上游删
   及 `mod run_state` 在 0.10.8 被删除,PR 是把该模块加回来,已属架构回退)。
 - mimi 重放:`crates/pa-tui/src/chrome.rs` 的 `format!("v{}-mimi.1", state.version)` 自动显示
   `v0.10.8-beta.2-mimi.1`;`windows_console.rs` 的 ConPTY 修复在 0.10.6→0.10.8 上游未改动,整文件重放即等价。
+- fork delta(本轮新增):`.github/workflows/release.yml` —— beta tag 在 fork 里自建矩阵
+  (`build-gnu`/`build-darwin` 的 `if` 加 `github.repository == 'mimadiule/prime-agent' ||`,
+  `reuse-continuous` 在本仓库 `github.repository != 'mimadiule/prime-agent'` 时禁用)。
+  原因:0.10.7 起 nightly(`-beta*`)tag 走「消费 continuous run」路线,要求 tag 父提交在
+  `main` 上有成功 run;fork 没有上游的 continuous 历史,作业硬失败。
 - 教训:**差量比对要按目标文件,不只按 PR 状态**。0.10.8 的 29 个提交里完成了一次大重构
   (删除 rlm_usage.rs、session_ui/run_state.rs,新增 pa-daemon 侧用量与 turn 机制),
   open PR 针对已删除模块时,`git apply -3` 会「干净地」把文件重新加回来——看起来无冲突,
