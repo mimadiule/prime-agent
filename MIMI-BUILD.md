@@ -118,6 +118,14 @@ onboarding 部分(#4342 语义取代其 trace 部分);#3801、#4302 因上游删
   及 `mod run_state` 在 0.10.8 被删除,PR 是把该模块加回来,已属架构回退)。
 - mimi 重放:`crates/pa-tui/src/chrome.rs` 的 `format!("v{}-mimi.1", state.version)` 自动显示
   `v0.10.8-beta.2-mimi.1`;`windows_console.rs` 的 ConPTY 修复在 0.10.6→0.10.8 上游未改动,整文件重放即等价。
+- 成果(2026-12-04):提交链 …→a71f99db9(候选清单 docs)→2834e88df(标记 docs)→8eec487aa(release.yml fork delta);
+  tag `v0.10.8-beta.2` = 8eec487aa;run **47243061874**:win / linux-x64 / linux-arm64 成功,
+  两个 darwin 作业排队 15 分钟后被 GitHub 取消(macOS runner 未派,无日志)→ promotion gate 跳过,
+  资产手动下载组装。sha256:win `81b529ef…f907`(22,856,400B)、linux-x64 `25d8fbe0…c949`(23,760,925B)、
+  linux-arm64 `65939da4…211b`(24,019,455B)、x64 debug `110c7cc2…99c1`、arm64 debug `b2549da6…7a2e`;
+  三二进制各 1 处 `mimi.1`,`--version`=`0.10.8-beta.2`。
+  Release:releases/tag/v0.10.8-beta.2(prerelease,8 资产:3 tar.gz+2 debug.gz+manifest+SHA256SUMS+install-guide)。
+  alist:`/测试部/部门共享/prime_agent_win_fix_0.10.8-beta.2-mimi.1/`(VERIFY-PASS),0.10.6 目录放指路文件。
 - fork delta(本轮新增):`.github/workflows/release.yml` —— beta tag 在 fork 里自建矩阵
   (`build-gnu`/`build-darwin` 的 `if` 加 `github.repository == 'mimadiule/prime-agent' ||`,
   `reuse-continuous` 在本仓库 `github.repository != 'mimadiule/prime-agent'` 时禁用)。
