@@ -18,6 +18,24 @@ fn document(storage: &dyn SettingsStorage) -> Value {
 }
 
 #[test]
+fn only_global_onboarding_flags_can_skip_onboarding() {
+    let (storage, mut manager) = fixture("{}");
+    storage
+        .with_lock(SettingsScope::Project, &mut |_| {
+            Some(json!({"onboardingShown": true, "onboardingCompleted": true}).to_string())
+        })
+        .unwrap();
+    manager.reload().unwrap();
+    assert!(!manager.get_onboarding_shown());
+
+    manager.set_onboarding_completed(true).unwrap();
+    assert!(manager.reopen().get_onboarding_shown());
+
+    manager.set_onboarding_shown(false).unwrap();
+    assert!(!manager.reopen().get_onboarding_shown());
+}
+
+#[test]
 fn project_settings_cannot_select_executable_configuration() {
     let (storage, mut manager) = fixture(
         r#"{"theme":"global","sessionDir":"/trusted/sessions","shellPath":"/trusted/shell","shellCommandPrefix":"trusted", "npmCommand":["trusted-npm"],"packages":["trusted-package"],"mcpServers":{"trusted":{"command":"trusted"}},"mcpCatalogSources":["trusted.json"]}"#,

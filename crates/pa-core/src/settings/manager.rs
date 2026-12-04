@@ -409,12 +409,16 @@ impl SettingsManager {
         self.save_global(&["onboardingCompleted"])
     }
 
-    /// The shown flag with the legacy completed flag as fallback.
+    /// The global shown flag with the legacy global completed flag as fallback.
+    ///
+    /// Onboarding reads the GLOBAL scope: a checked-out project's
+    /// `.prime/agent/settings.json` is data, and its onboarding flags must not
+    /// let a cloned repository skip the consent flow.
     #[must_use]
     pub fn get_onboarding_shown(&self) -> bool {
-        self.merged
+        self.global
             .onboarding_shown
-            .or(self.merged.onboarding_completed)
+            .or(self.global.onboarding_completed)
             .unwrap_or(false)
     }
 

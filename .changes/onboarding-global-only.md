@@ -1,0 +1,1 @@
+- Onboarding state reads the global settings scope only: a checked-out project's `.prime/agent/settings.json` onboarding flags can no longer skip onboarding for the machine that cloned it.
