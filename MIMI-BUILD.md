@@ -56,10 +56,13 @@
 5. `git push fork HEAD:refs/heads/mimi-0.10.X` + `git push -f fork HEAD:refs/tags/v0.10.X`
    (tag 指向我们的合并提交而非官方 release commit,覆盖推)。
 
-## 候选 PR 清单(2026-12-01 筛选,留给 0.10.7 评估)
+## 候选 PR 清单(2026-12-01 筛选;2026-12-04 在 0.10.8 轮兑现)
 
 上游 open PR 70 个,其中 55 个是 sethkarten 的沙箱 bots 功能栈(需 Prime 平台,跳过);
 官方当天已开 `release: v0.10.7` PR,故 0.10.6 轮不追加,等 0.10.7 再评估。
+
+兑现结果(0.10.8 轮):#4337、#4339 已随官方收编;#4224、#4342 已带;#4263 只摘
+onboarding 部分(#4342 语义取代其 trace 部分);#3801、#4302 因上游删除目标模块放弃。
 
 优先带(小而明确的 bug 修):
 - #4337 fix(ai): request/压缩摘要 max_tokens 夹到服务商公布上限(240/7 文件)
@@ -97,6 +100,28 @@
   merge-upstream 同步 fork main 均可用。
 
 ## 历史合入记录
+
+### 0.10.8-beta.2-mimi.1(2026-12-04,基座 nightly v0.10.8-beta.2 = d133afa4f)
+- 基座是 nightly tag:`v0.10.8-beta.2` 是 tag-only 提交,父提交 3b8f40e6c 为真实源码;
+  该 tag 的 Cargo 版本 = `0.10.8-beta.2`,`--version` 输出与之相同,故 tag 直接沿用
+  官方名的 `v0.10.8-beta.2`(release.yml 的 livecheck 断言 tag 去掉 `v` 后与 `--version` 相等)。
+- 2026-12-03 前的 nightly 是 beta.2;`v0.10.7..v0.10.8-beta.2` 共 29 提交、171 文件、+10789/−2288。
+- 已随 v0.10.8 收编(候选清单里的):#4337(41250e08c)、#4339(596da829e);
+  旧携带项 #3872 被 #4420 的 turn-admission abort race 修复取代(PR 也已 CLOSED)、#3893 原生滚动转录已进上游。
+- 合入(3):#4224(干净)· #4342(干净)· #4263 仅 onboarding 部分。
+  #4263 的 trace 语义与 #4342 冲突:#4342 是有意的不对称门(项目可 veto、`agent_traces_choice_written`
+  保持 merged 读),#4263 则要求 choice_written 也只读全局——二者不可同带,保留 #4342,只摘 #4263 的
+  `get_onboarding_shown` 全局化 + 其测试。
+- 放弃:#3801(目标文件 `crates/pa-core/src/session_engine/rlm_usage.rs` 在 0.10.8 被上游整体删除,
+  子代理用量归因机制重构,无法机械移植);#4302(目标文件 `crates/pa-tui/src/session_ui/run_state.rs`
+  及 `mod run_state` 在 0.10.8 被删除,PR 是把该模块加回来,已属架构回退)。
+- mimi 重放:`crates/pa-tui/src/chrome.rs` 的 `format!("v{}-mimi.1", state.version)` 自动显示
+  `v0.10.8-beta.2-mimi.1`;`windows_console.rs` 的 ConPTY 修复在 0.10.6→0.10.8 上游未改动,整文件重放即等价。
+- 教训:**差量比对要按目标文件,不只按 PR 状态**。0.10.8 的 29 个提交里完成了一次大重构
+  (删除 rlm_usage.rs、session_ui/run_state.rs,新增 pa-daemon 侧用量与 turn 机制),
+  open PR 针对已删除模块时,`git apply -3` 会「干净地」把文件重新加回来——看起来无冲突,
+  实际是把上游删掉的架构复活,必须放弃。
+
 
 ### 0.10.2-mimi.1(2026-11-02,基座 main)
 成功(8):#3769 #3867 #3792 #3888 #3825 #3183 #3847 #3872
