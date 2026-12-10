@@ -18,6 +18,14 @@ Prime Agent: A Self-Improving RLM Harness
   <a href="https://github.com/PrimeIntellect-ai/prime-rl">PRIME-RL</a>
 </p>
 
+> [!NOTE]
+> **mimi 自用构建(0.10.9-beta.3-mimi.1,非官方)** —— 本分支基于官方 nightly v0.10.9-beta.3,另合入
+> 官方尚未收编的改动:#4224(关闭中的守护进程对 attach/reattach 请求给出明确拒绝,不再刷警告)。
+> 并保留 mimi 专项修复(Windows 粘贴中文 UTF-8,ConPTY 代码页钉定)。
+> 上一轮带的 #4263(遥测全局同意)已随官方 v0.10.8 收编,#4342(设置只认全局)被 #4263 取代关闭,本轮不再携带。
+> TUI 标题栏显示 `v0.10.9-beta.3-mimi.1`,可与官方版一眼区分(`--version` 受 CI 门禁保持 `0.10.9-beta.3`)。
+> 明细见 [CHANGELOG.md](CHANGELOG.md);重建步骤见 [MIMI-BUILD.md](MIMI-BUILD.md)。
+
 <p align="center">
   <a href="https://github.com/PrimeIntellect-ai/prime-agent/actions/workflows/ci.yml">
     <img src="https://github.com/PrimeIntellect-ai/prime-agent/actions/workflows/ci.yml/badge.svg" alt="CI" />
