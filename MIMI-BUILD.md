@@ -119,6 +119,22 @@ onboarding 部分(#4342 语义取代其 trace 部分);#3801、#4302 因上游删
 - 观察:上游稳定版与 nightly 的 darwin 作业在本轮 GitHub Actions 降级期出现排队取消,
   win/linux 正常;darwin 不作为发布前置。
 
+- 构建结果(2026-12-10):release run 48445896018(win/linux-x64/linux-arm64 全成功,
+  两个 darwin 作业排队后被取消 —— 与上一轮相同,macOS runner 未派发,日志 BlobNotFound)。
+  promotion gate 因缺 darwin 被跳过,产物从 artifacts 取。
+- 校验:三包 sha256 与各自 SHA256SUMS 一致;解压后二进制各含 1 处 `mimi.1`;
+  `prime-agent.exe --version` = `0.10.9-beta.3`。#4224 在三平台均编译通过。
+  - win32-x64 `21bac7e456b7133d51195aefd1cf70c334161d4f37837fc432cc96c798c3fe2c` (23,280,063B)
+  - linux-x64 `fc5b29921e7d1e4f3cb89efca4462daa36f59cf0b24bcc4234befed791851510` (24,261,030B)
+  - linux-arm64 `3bc1632e76fb1f021cffc8a837b339605aff53a75eed3fea4becbc782472dbf6` (24,538,824B)
+  - debug: x64 `0036167fc352891b015a023f17909e05702e2ff188ecbc8aaac04d501b4ba2c0`,
+    arm64 `dde27019a0fac881403a61f5d3a8527fdb71df0bddd3ca885dfa7a1e79bd6cde`
+- Release `v0.10.9-beta.3`(prerelease,8 资产)已创建;alist 目录
+  `/测试部/部门共享/prime_agent_win_fix_0.10.9-beta.3-mimi.1/`。
+- 坑:artifacts 下载经代理常在中途 `RemoteProtocolError`(peer closed),需流式 + 重试;
+  `gh release create` 传 ~150MB 经代理约 4 分钟,期间 `gh release view` 显示 0 资产属正常,
+  不要重复执行(重复会因 release 已存在而失败)。
+
 ### 0.10.8-beta.2-mimi.1(2026-12-04,基座 nightly v0.10.8-beta.2 = d133afa4f)
 - 基座是 nightly tag:`v0.10.8-beta.2` 是 tag-only 提交,父提交 3b8f40e6c 为真实源码;
   该 tag 的 Cargo 版本 = `0.10.8-beta.2`,`--version` 输出与之相同,故 tag 直接沿用
