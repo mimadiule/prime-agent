@@ -1,4 +1,4 @@
-//! Browser launch for OAuth login URLs: the platform opener (the TS
+//! Browser launch for OAuth login URLs: `BROWSER`, then the platform opener (the TS
 //! login dialog's command table — darwin `open`, Windows
 //! `rundll32 url.dll,FileProtocolHandler`, otherwise `xdg-open`).
 
