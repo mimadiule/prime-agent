@@ -1150,6 +1150,9 @@ jobs:
       #   - AUDIT SURFACE: beta archives retain every release asset on R2;
       #     stable releases and the rolling nightly attach them on GitHub.
       - name: Publish the R2 channel (the channel serves no GitHub URL)
+        # mimi fork: no R2 credentials configured; skip the channel publish
+        # but keep going so SBOM attest + GitHub release attach still run.
+        continue-on-error: true
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
