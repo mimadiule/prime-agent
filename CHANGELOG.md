@@ -165,10 +165,11 @@ Release notes for Prime Agent. Historical TypeScript release notes are recorded 
 - Fixed `python_repl` ignoring its `timeout` (and the default 60s wait budget) in daemonless `prime-agent -p` runs: an over-budget cell now auto-backgrounds there like in daemon-backed sessions (it keeps running, nothing is killed, and its `[cell-done]` completion notice steers onto the session and wakes the run) instead of holding the turn for the cell's full duration, and a degraded `await bash()` snapshot now reports live `running`/`exit_code` and delegates `poll()`/`output()`/`tail()`/`kill()`/`await` to its live handle, so a polling loop on it observes the command finish instead of spinning forever.
 - Fix headless `-p` print mode failing a whole run on a single transient provider error (T-0326): every admitted print turn (CLI prompts and goal/autonomous continuations) now runs through the shared `run_turn_with_auto_retry` loop, so an HTTP 429 (honoring `Retry-After`) or 5xx backs off with jittered exponential delays and re-issues the turn, printing the answer and exiting 0 — while `retry.enabled: false` keeps the single-shot contract, exhausted ladders still exit 1 with the provider error, and Ctrl-C cancels a backoff immediately. json mode streams `auto_retry_start`/`auto_retry_end` (the daemon wire vocabulary) and every episode leaves its one durable `provider_retry_outcome` row.
 - Fix headless `-p` print runs hanging on lingering background `bash()` daemons after the final answer (T-0327): the daemonless quiescence drive no longer waits out a detached background command (matching the daemon lane's headless barrier and TS `--print`), while live backgrounded cells, queued rows, and inline subagents still hold the run open; a completion that lands while the run is still open still steers a wake turn, and the exit teardown now gracefully disposes the root kernel so the leftover process group is reaped instead of leaked.
-## [0.10.9-mimi.1] - 2026-12-19
+## [0.10.10-mimi.1] - 2026-12-19
 
-mimi 自用构建(非官方发布):官方 v0.10.9 + 9 个未收编 PR + mimi 专项修复。`--version` 保持官方 `0.10.9`,TUI 标题栏显示 `v0.10.9-mimi.1`。
+mimi 自用构建(非官方发布):官方 v0.10.10 + 9 个未收编 PR + mimi 专项修复。`--version` 保持官方 `0.10.10`,TUI 标题栏显示 `v0.10.10-mimi.1`。
 
+- mimi 专项:修复 mintty(winpty 类桥)下 kitty `Shift+Enter` 在输入行显示字面 `[13;2u`。这类桥不翻译 kitty 序列,按字节透传且每字节带 key-up 记录,crossterm 把 key-up 报成 `Release` 事件,序列重组器把挂起序列自己的 `Esc↑` 当成"序列中断",重组被打断后其余字节当文本上屏;现在挂起期间跳过 `Release` 事件,序列正常重组为 `Shift+Enter`。
 - #4472:compaction 在自定义消息场景下的截断点修复(compaction-custom-messages-cut-point)。
 - #4475:新增 `install-local.sh`,本地构建后一条命令安装。
 - #4485:TUI 新增 transcript 搜索浮层与视口内匹配。
@@ -179,6 +180,7 @@ mimi 自用构建(非官方发布):官方 v0.10.9 + 9 个未收编 PR + mimi 专
 - #4621:RunState 提交与准入按代数(generation)关联,修复 TUI 竞态(tui-correlate-run-state-admission)。
 - 保留 Windows 粘贴中文 UTF-8 修复与 ConPTY 代码页钉定。
 - 上一轮带的 #4224 · #4342 · #4263 均已随官方 v0.10.9 收编(官方实现更完整,#4342 的 trace 全局开关连同 runtime_overrides 覆盖都在);#3893(scrollback 帧门唤醒)与 #4487(await bash 快照化)本轮逐个复核时确认官方已自带,未重复携带。
+- 基座从 v0.10.9 平移到 v0.10.10:上游仅 +2 提交(INTELLECT-4 默认模型、版本提升),21 个携带提交 rebase 零冲突。
 
 ## [0.10.7] - 2026-12-01
 

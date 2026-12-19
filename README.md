@@ -28,13 +28,13 @@ Prime Agent: A Self-Improving RLM Harness
 </p>
 
 > [!NOTE]
-> **mimi 自用构建(0.10.9-mimi.1,非官方)** —— 本分支基于官方 v0.10.9,另合入 9 个官方尚未收编的 PR:
+> **mimi 自用构建(0.10.10-mimi.1,非官方)** —— 本分支基于官方 v0.10.10,另合入 9 个官方尚未收编的 PR:
 > #4472(compaction 截断点)· #4475(install-local.sh)· #4485(transcript 搜索)· #4482(@ 补全路径)·
 > #4488(bash cell 摘要)· #4541/#4618(OpenAI 兼容请求)· #4566(BROWSER 变量)· #4621(RunState 竞态);
-> 并保留 mimi 专项修复(Windows 粘贴中文 UTF-8,ConPTY 代码页钉定)。
+> 并保留 mimi 专项修复(Windows 粘贴中文 UTF-8,ConPTY 代码页钉定,mintty shift+Enter 泄漏修复)。
 > 上一轮带的 #4224 · #4342 · #4263 均已随官方 v0.10.9 收编,不再重复携带;
 > #3893 与 #4487 复核时确认官方已自带,未携带。
-> TUI 标题栏显示 `v0.10.9-mimi.1`,可与官方版一眼区分(`--version` 保持官方 `0.10.9`)。
+> TUI 标题栏显示 `v0.10.10-mimi.1`,可与官方版一眼区分(`--version` 保持官方 `0.10.10`)。
 > 明细见 [CHANGELOG.md](CHANGELOG.md);重建步骤见 [MIMI-BUILD.md](MIMI-BUILD.md)。
 
 <p align="center">

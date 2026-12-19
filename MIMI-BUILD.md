@@ -1,14 +1,28 @@
 # mimi 构建指南(下次合并看这里)
 
-> 个人 fork 自用构建。本文件 + CHANGELOG.md 的 `0.10.5-mimi.1` 条目 + README 顶部
+> 个人 fork 自用构建。本文件 + CHANGELOG.md 的当轮 mimi 条目 + README 顶部
 > 徽标横幅,是每次重新合并时唯一需要维护的三处说明。
 
-## 最近一轮(0.10.9,2026-12-19 执行)
+## 最近一轮(0.10.10,2026-12-19 执行)
 
-- 基座 `v0.10.9`,流程改为**逐个 fetch PR head 后直接 cherry-pick**(`git fetch upstream pull/N/head:pr-N` → `git cherry-pick pr-N`),比旧 squash 流程出处更干净;冲突逐个手解。
-- 动手前逐个复核候选 PR 是否已被官方以其它形式收编:**官方能实现的就不自带**。本轮 11 个第一梯队候选中 3 个因此跳过:#3893(scrollback 帧门唤醒,官方已带测试)、#4487(await bash 快照化,官方 CHANGELOG 有同义条目)、#4342(上轮即确认官方实现更完整)。
-- 版本规则重申并已执行:Cargo/tag/`--version` 保持官方 `0.10.9`,mimi 标记只出现在 TUI 标题栏(`chrome.rs` 的 `v{version}-mimi.1`)。
-- 本机 1Password 签名代理不可用,提交按既定失败策略落为 unsigned,GitHub 接受。
+- 基座 `v0.10.10`(上游仅 +2 提交:INTELLECT-4 默认模型、版本提升)。0.10.9 轮成果以
+  `git rebase --onto v0.10.10 bfd262bbb1 mimi` 整体平移:21 个携带提交零冲突。
+- 新增 mimi 专项修复:mintty(winpty 类桥)下 kitty `Shift+Enter` 在输入行泄漏字面 `[13;2u`。
+  根因:crossterm Windows 后端把透传字节对的 key-up 报成 `Release` 事件,
+  `sequence_guard` 把挂起序列自己的 `Esc↑` 当序列中断(修复在
+  `crates/pa-tui/src/sequence_guard.rs`:挂起期间跳过 Release,配 3 个回归测试)。
+  ConPTY(新 OpenConsole)对未翻译 CSI-u 是整段吞掉、不泄漏;泄漏只发生在 winpty 类桥。
+- 提交按既定失败策略落为 unsigned,GitHub 接受。
+- 发布:`git push -f origin HEAD:refs/tags/v0.10.10` 走 release.yml 出 5 目标安装包
+  (Windows 包只有这条路线,continuous.yml 只出 linux/macOS)。
+
+### 0.10.9-mimi.1(2026-12-19,基座 v0.10.9 = bfd262bbb1)
+- 流程:逐个 `git fetch upstream pull/N/head:pr-N` 后直接 cherry-pick,冲突手解。
+- 11 个第一梯队候选复核后携带 9 个(#4472 #4475 #4485 #4482 #4488 #4541 #4618 #4566 #4621);
+  跳过 #3893、#4487(官方已自带)、#4342(官方实现更完整)。动手前逐个复核候选 PR 是否
+  已被官方以其它形式收编:**官方能实现的就不自带**。
+- 版本规则执行:Cargo/tag/`--version` 保持官方 `0.10.9`,mimi 标记只在 TUI 标题栏
+  (`chrome.rs` 的 `v{version}-mimi.1`)。
 
 ## 版本规则(重要)
 
