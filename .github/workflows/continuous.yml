@@ -1,4 +1,5 @@
 # Continuous build pipeline for Prime Agent (Rust).
+# mimi: armed 2026-12-19 for the 0.10.9-mimi.1 line.
 #
 # Builds the 4-target release matrix on every push to `main` and
 # uploads the tarballs as workflow artifacts (downloadable from the run page).
