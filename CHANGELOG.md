@@ -161,15 +161,20 @@ Release notes for Prime Agent. Historical TypeScript release notes are recorded 
 - Fixed `python_repl` ignoring its `timeout` (and the default 60s wait budget) in daemonless `prime-agent -p` runs: an over-budget cell now auto-backgrounds there like in daemon-backed sessions (it keeps running, nothing is killed, and its `[cell-done]` completion notice steers onto the session and wakes the run) instead of holding the turn for the cell's full duration, and a degraded `await bash()` snapshot now reports live `running`/`exit_code` and delegates `poll()`/`output()`/`tail()`/`kill()`/`await` to its live handle, so a polling loop on it observes the command finish instead of spinning forever.
 - Fix headless `-p` print mode failing a whole run on a single transient provider error (T-0326): every admitted print turn (CLI prompts and goal/autonomous continuations) now runs through the shared `run_turn_with_auto_retry` loop, so an HTTP 429 (honoring `Retry-After`) or 5xx backs off with jittered exponential delays and re-issues the turn, printing the answer and exiting 0 — while `retry.enabled: false` keeps the single-shot contract, exhausted ladders still exit 1 with the provider error, and Ctrl-C cancels a backoff immediately. json mode streams `auto_retry_start`/`auto_retry_end` (the daemon wire vocabulary) and every episode leaves its one durable `provider_retry_outcome` row.
 - Fix headless `-p` print runs hanging on lingering background `bash()` daemons after the final answer (T-0327): the daemonless quiescence drive no longer waits out a detached background command (matching the daemon lane's headless barrier and TS `--print`), while live backgrounded cells, queued rows, and inline subagents still hold the run open; a completion that lands while the run is still open still steers a wake turn, and the exit teardown now gracefully disposes the root kernel so the leftover process group is reaped instead of leaked.
-## [0.10.8-beta.2-mimi.1] - 2026-12-03
+## [0.10.9-mimi.1] - 2026-12-19
 
-mimi 自用构建(非官方发布):官方 v0.10.8-beta.2(nightly)+ 3 项未收编改动 + mimi 专项修复。`--version` 仍为 `0.10.8-beta.2`(CI 门禁),TUI 标题栏显示 `v0.10.8-beta.2-mimi.1`。
+mimi 自用构建(非官方发布):官方 v0.10.9 + 9 个未收编 PR + mimi 专项修复。`--version` 保持官方 `0.10.9`,TUI 标题栏显示 `v0.10.9-mimi.1`。
 
-- #4224:守护进程关闭过程中,已连接的窗口不再每秒打印 `reattach failed: ... shutting down ... retrying...`,而是安静等待下一个可用的守护进程;关闭中的 supervisor 以带类型的原因拒绝命令。
-- #4342:遥测(trace)共享只认全局设置——检出项目里的 `.prime/agent/settings.json` 是数据不是同意,不能替机器打开上传;项目作用域仍可用 `false` 撤回同意。
-- #4263(部分):onboarding 是否已展示只读全局设置,仓库里的 onboarding 标志不能跳过首次引导与同意提示(#4263 的 trace 部分被 #4342 以不同语义取代,未带)。
+- #4472:compaction 在自定义消息场景下的截断点修复(compaction-custom-messages-cut-point)。
+- #4475:新增 `install-local.sh`,本地构建后一条命令安装。
+- #4485:TUI 新增 transcript 搜索浮层与视口内匹配。
+- #4482:@ 文件补全菜单内联显示文件路径。
+- #4488:bash() cell 按其 bash 命令摘要,而不是 asyncio.sleep。
+- #4541 / #4618:openai-completions 对无 content 且无 tool calls 的 assistant 消息发送 `""` 而非 null;顺带清理 service_tier 过期注释。
+- #4566:打开链接前先解析 `BROWSER` 环境变量(pa-types 新增 configured_opener,pa-core 与 pa-tui 共用)。
+- #4621:RunState 提交与准入按代数(generation)关联,修复 TUI 竞态(tui-correlate-run-state-admission)。
 - 保留 Windows 粘贴中文 UTF-8 修复与 ConPTY 代码页钉定。
-- 上一轮携带的 #3872 · #3893 与候选清单中的 #4337 · #4339 已被官方 v0.10.8 收编;#3801(goal 预算计子代理花费)与 #4302(空闲会话 prompt ack)因其目标模块(rlm_usage.rs、session_ui/run_state.rs)在 0.10.8 被上游重构删除,本轮不带。
+- 上一轮带的 #4224 · #4342 · #4263 均已随官方 v0.10.9 收编(官方实现更完整,#4342 的 trace 全局开关连同 runtime_overrides 覆盖都在);#3893(scrollback 帧门唤醒)与 #4487(await bash 快照化)本轮逐个复核时确认官方已自带,未重复携带。
 
 ## [0.10.7] - 2026-12-01
 

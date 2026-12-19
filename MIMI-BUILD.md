@@ -3,6 +3,13 @@
 > 个人 fork 自用构建。本文件 + CHANGELOG.md 的 `0.10.5-mimi.1` 条目 + README 顶部
 > 徽标横幅,是每次重新合并时唯一需要维护的三处说明。
 
+## 最近一轮(0.10.9,2026-12-19 执行)
+
+- 基座 `v0.10.9`,流程改为**逐个 fetch PR head 后直接 cherry-pick**(`git fetch upstream pull/N/head:pr-N` → `git cherry-pick pr-N`),比旧 squash 流程出处更干净;冲突逐个手解。
+- 动手前逐个复核候选 PR 是否已被官方以其它形式收编:**官方能实现的就不自带**。本轮 11 个第一梯队候选中 3 个因此跳过:#3893(scrollback 帧门唤醒,官方已带测试)、#4487(await bash 快照化,官方 CHANGELOG 有同义条目)、#4342(上轮即确认官方实现更完整)。
+- 版本规则重申并已执行:Cargo/tag/`--version` 保持官方 `0.10.9`,mimi 标记只出现在 TUI 标题栏(`chrome.rs` 的 `v{version}-mimi.1`)。
+- 本机 1Password 签名代理不可用,提交按既定失败策略落为 unsigned,GitHub 接受。
+
 ## 版本规则(重要)
 
 - **Cargo/workspace 版本、tag、`--version` 输出全部保持官方样式(如 `0.10.5`)。**
