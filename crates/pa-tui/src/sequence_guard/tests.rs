@@ -961,15 +961,21 @@ fn a_conpty_esc_down_up_still_flushes_one_bare_esc() {
 }
 
 #[test]
-fn a_real_press_after_conpty_echoes_still_breaks_the_hold() {
+fn a_real_press_after_conpty_echoes_still_merges_as_the_alt_combo() {
     let mut guard = SequenceGuard::default();
     let now = Instant::now();
     assert!(guard.feed(esc_press(), now).is_empty());
     assert!(guard
         .feed(key_release(KeyCode::Esc), now + Duration::from_millis(1))
         .is_empty());
-    let out = guard.feed(char_press('x'), now + Duration::from_millis(2));
-    assert_eq!(leaks(&out), vec![esc_press(), char_press('x')]);
+    // A real press is not a shadow: inside the hold it still merges into the Alt combo,
+    // exactly as when no release records exist (the Unix shape).
+    let mut expected = KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE);
+    expected.modifiers |= KeyModifiers::ALT;
+    assert_eq!(
+        guard.feed(char_press('x'), now + Duration::from_millis(2)),
+        vec![GuardOutput::Event(Event::Key(expected))]
+    );
 }
 
 #[test]
