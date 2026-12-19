@@ -345,7 +345,7 @@ mod tests {
         assert_eq!(key_event_to_id(&event).as_deref(), Some("="));
     }
 
-    /// The Windows console reports an AltGr character as CONTROL+ALT and carries the produced
+    /// The Windows console reports an `AltGr` character as CONTROL+ALT and carries the produced
     /// character (`/` on ABNT2 is AltGr+Q with `Char('/')`). The id must be the plain character so
     /// the editor inserts it and the slash menu opens.
     #[test]
