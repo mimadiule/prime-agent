@@ -10,7 +10,11 @@ fn char_press(c: char) -> Event {
 }
 
 fn key_release(code: KeyCode) -> Event {
-    Event::Key(KeyEvent::new_with_kind(code, KeyModifiers::NONE, KeyEventKind::Release))
+    Event::Key(KeyEvent::new_with_kind(
+        code,
+        KeyModifiers::NONE,
+        KeyEventKind::Release,
+    ))
 }
 
 /// Windows ConPTY's view of an untranslated kitty sequence: every byte becomes one key-down AND
@@ -25,7 +29,11 @@ fn conpty_byte_records(stream: &[u8]) -> Vec<Event> {
                 b => KeyCode::Char(b as char),
             };
             [
-                Event::Key(KeyEvent::new_with_kind(code, KeyModifiers::NONE, KeyEventKind::Press)),
+                Event::Key(KeyEvent::new_with_kind(
+                    code,
+                    KeyModifiers::NONE,
+                    KeyEventKind::Press,
+                )),
                 key_release(code),
             ]
         })
@@ -38,7 +46,7 @@ fn presses(outputs: &[GuardOutput]) -> Vec<Event> {
         .iter()
         .filter_map(|out| match out {
             GuardOutput::Event(Event::Key(key)) if key.kind == KeyEventKind::Press => {
-                Some(key.clone())
+                Some(Event::Key(key.clone()))
             }
             _ => None,
         })
@@ -932,7 +940,10 @@ fn conpty_byte_echoes_reassemble_into_shift_enter() {
     let outputs = run_guard(conpty_byte_records(b"\x1b[13;2u"));
     assert_eq!(
         presses(&outputs),
-        vec![Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::SHIFT))]
+        vec![Event::Key(KeyEvent::new(
+            KeyCode::Enter,
+            KeyModifiers::SHIFT
+        ))]
     );
 }
 
@@ -942,7 +953,9 @@ fn a_conpty_esc_down_up_still_flushes_one_bare_esc() {
     let now = Instant::now();
     assert!(guard.feed(esc_press(), now).is_empty());
     // The up is skipped while held, never forwarded and never a second flush trigger.
-    assert!(guard.feed(key_release(KeyCode::Esc), now + Duration::from_millis(1)).is_empty());
+    assert!(guard
+        .feed(key_release(KeyCode::Esc), now + Duration::from_millis(1))
+        .is_empty());
     let out = guard.flush_expired(now + HOLD + Duration::from_millis(2));
     assert_eq!(leaks(&out), vec![esc_press()]);
 }
@@ -952,7 +965,9 @@ fn a_real_press_after_conpty_echoes_still_breaks_the_hold() {
     let mut guard = SequenceGuard::default();
     let now = Instant::now();
     assert!(guard.feed(esc_press(), now).is_empty());
-    assert!(guard.feed(key_release(KeyCode::Esc), now + Duration::from_millis(1)).is_empty());
+    assert!(guard
+        .feed(key_release(KeyCode::Esc), now + Duration::from_millis(1))
+        .is_empty());
     let out = guard.feed(char_press('x'), now + Duration::from_millis(2));
     assert_eq!(leaks(&out), vec![esc_press(), char_press('x')]);
 }
