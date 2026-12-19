@@ -170,6 +170,7 @@ Release notes for Prime Agent. Historical TypeScript release notes are recorded 
 mimi 自用构建(非官方发布):官方 v0.10.10 + 9 个未收编 PR + mimi 专项修复。`--version` 保持官方 `0.10.10`,TUI 标题栏显示 `v0.10.10-mimi.1`。
 
 - mimi 专项:修复 mintty(winpty 类桥)下 kitty `Shift+Enter` 在输入行显示字面 `[13;2u`。这类桥不翻译 kitty 序列,按字节透传且每字节带 key-up 记录,crossterm 把 key-up 报成 `Release` 事件,序列重组器把挂起序列自己的 `Esc↑` 当成"序列中断",重组被打断后其余字节当文本上屏;现在挂起期间跳过 `Release` 事件,序列正常重组为 `Shift+Enter`。
+- mimi 专项:携带上游 #4137(被 vouch 机器人自动关闭未合并)的 Windows 修复:ConPTY 对终端写入的输入字节合成「无虚拟键码」按键记录,crossterm 把其中 0x1b 字节记录丢弃,导致 Orca(xterm.js+kitty 回传)的 `Shift+Enter` 上屏字面 `[13;2u`;现在该记录映射回 `Esc` 键,序列重组器正常拼出 `Shift+Enter`。同 PR 还修了 Windows AltGr 字符(CONTROL+ALT 修饰的可打印非字母数字)直接作为文本而非快捷键。
 - #4472:compaction 在自定义消息场景下的截断点修复(compaction-custom-messages-cut-point)。
 - #4475:新增 `install-local.sh`,本地构建后一条命令安装。
 - #4485:TUI 新增 transcript 搜索浮层与视口内匹配。
