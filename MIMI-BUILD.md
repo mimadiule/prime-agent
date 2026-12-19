@@ -12,6 +12,12 @@
   `sequence_guard` 把挂起序列自己的 `Esc↑` 当序列中断(修复在
   `crates/pa-tui/src/sequence_guard.rs`:挂起期间跳过 Release,配 3 个回归测试)。
   ConPTY(新 OpenConsole)对未翻译 CSI-u 是整段吞掉、不泄漏;泄漏只发生在 winpty 类桥。
+- **mimi.2 追加(同日)**:Orca(Electron+xterm.js+node-pty,推 kitty flags)下 `Shift+Enter`
+  仍泄漏。根因:ConPTY 对终端写入的输入字节合成「无虚拟键码」按键记录,crossterm 把 0x1b
+  字节记录丢弃。携带上游 #4137(被 vouch 机器人自动关闭,未合并,作者已在 Orca 验证):
+  `vendor/crossterm/.../windows/parse.rs` 无 VK 的 0x1b 记录 → `KeyCode::Esc`;顺带
+  `keys.rs` AltGr 字符(CONTROL+ALT 可打印非字母数字)按文本。chrome.rs 后缀进一为
+  `v0.10.10-mimi.2`,tag 重指到 mimi.2 提交再走 release.yml。
 - 提交按既定失败策略落为 unsigned,GitHub 接受。
 - 发布:`git push -f origin HEAD:refs/tags/v0.10.10` 走 release.yml 出 5 目标安装包
   (Windows 包只有这条路线,continuous.yml 只出 linux/macOS)。
