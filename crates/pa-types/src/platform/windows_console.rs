@@ -1,7 +1,7 @@
 //! Enable VT processing before the TUI's raw ANSI mode writes, restoring
 //! only what this module changed on exit. Redirected stdout is untouched.
 //! Rust std provides console-aware Unicode I/O; the one codepage change is
-//! deliberate: ConPTY decodes the terminal's pasted input bytes per the
+//! deliberate: `ConPTY` decodes the terminal's pasted input bytes per the
 //! client's input codepage, so on a host whose ANSI page is not UTF-8 (a
 //! Chinese Windows defaults to 936) a pasted CJK burst arrives as mojibake
 //! key records. Both codepages are pinned to UTF-8 for the process and
@@ -90,7 +90,7 @@ mod winapi {
 }
 
 /// Enable VT on attached stdout and pin both console codepages to UTF-8
-/// (ConPTY decodes terminal input bytes per the client's input codepage; a
+/// (`ConPTY` decodes terminal input bytes per the client's input codepage; a
 /// non-UTF-8 page turns a pasted CJK burst into mojibake key records).
 /// Idempotent; a no-op for redirected stdout and non-Windows hosts.
 pub fn init() {

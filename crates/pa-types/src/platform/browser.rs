@@ -59,7 +59,7 @@ fn resolve_browser_env(
             return None;
         };
         let resolved = if program.is_absolute() {
-            is_executable_file(program).then(|| program.to_path_buf())?
+            is_executable_file(program).then(|| program.clone())?
         } else {
             std::env::split_paths(path?)
                 .filter(|dir| dir.is_absolute())
