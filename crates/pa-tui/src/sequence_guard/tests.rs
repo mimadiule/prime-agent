@@ -17,7 +17,7 @@ fn key_release(code: KeyCode) -> Event {
     ))
 }
 
-/// Windows ConPTY's view of an untranslated kitty sequence: every byte becomes one key-down AND
+/// Windows `ConPTY`'s view of an untranslated kitty sequence: every byte becomes one key-down AND
 /// key-up record — the `ESC` opens as an `Esc` press, the rest arrive as character presses, each
 /// shadowed by its release.
 fn conpty_byte_records(stream: &[u8]) -> Vec<Event> {
@@ -46,7 +46,7 @@ fn presses(outputs: &[GuardOutput]) -> Vec<Event> {
         .iter()
         .filter_map(|out| match out {
             GuardOutput::Event(Event::Key(key)) if key.kind == KeyEventKind::Press => {
-                Some(Event::Key(key.clone()))
+                Some(Event::Key(*key))
             }
             _ => None,
         })
