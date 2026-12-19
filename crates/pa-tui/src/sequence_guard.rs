@@ -78,6 +78,14 @@ impl SequenceGuard {
                     out.extend(self.feed(event, now));
                     return out;
                 }
+                // Windows ConPTY echoes every untranslated byte as a key-down AND key-up record
+                // (the held `ESC`'s own up arrives first), so the up events are the shadow of
+                // bytes this guard already holds — reading one as a sequence break would split
+                // every reassembly on Windows. Skip releases while a sequence is held.
+                if matches!(&event, Event::Key(key) if key.kind == KeyEventKind::Release) {
+                    self.pending = Some(pending);
+                    return Vec::new();
+                }
                 let Some(bytes) = continuation_bytes(&event) else {
                     // Not a continuation: the held `ESC` stood alone (or the
                     // sequence broke) — flush it, pass the event on.
